@@ -1,0 +1,65 @@
+﻿
+@model List<WhatsappHelpdesk.Models.UserInputHistory>
+
+@{
+    ViewBag.Title = "📄 User Input History";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var today = DateTime.Now.ToString("yyyy-MM-dd");
+    string selectedFrom = Request["fromDate"] ?? today;
+    string selectedTo = Request["toDate"] ?? today;
+}
+
+<div class="container">
+    <h2 class="text-primary mb-4">📄 User Input History</h2>
+
+    <div class="card p-3 shadow-sm mb-4">
+        <form method="post" action="@Url.Action("ViewInputHistory", "Sms")">
+            <div class="row">
+                <div class="col-md-3">
+                    <label class="fw-bold">From Date</label>
+                    <input type="date" name="fromDate" class="form-control" value="@selectedFrom" max="@today" />
+                </div>
+                <div class="col-md-3">
+                    <label class="fw-bold">To Date</label>
+                    <input type="date" name="toDate" class="form-control" value="@selectedTo" max="@today" />
+                </div>
+                <div class="col-md-3 align-self-end">
+                    <button type="submit" class="btn btn-success w-100">📥 Load History</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped table-hover shadow-sm">
+                <thead class="table-dark">
+                    <tr>
+                        <th>📱 Mobile Number</th>
+                        <th>📝 User Input</th>
+                        <th>📅 Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var record in Model)
+                    {
+                        <tr>
+                            <td>@record.Mobile</td>
+                            <td>@record.Input</td>
+                            <td>@record.Date.ToString("dd-MM-yyyy hh:mm tt")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else if (Request.HttpMethod == "POST")
+    {
+        <div class="alert alert-warning">⚠️ No records found for the selected dates.</div>
+    }
+    else
+    {
+        <p class="text-muted">🔍 Please select a date range and click Load.</p>
+    }
+</div>
